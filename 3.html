@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>آلة حساب الفاتورة - Tip & Tax Calculator</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #6a11cb;
+      --primary-light: #8a2be2;
+      --secondary: #ff6b6b;
+      --accent: #00c9ff;
+      --success: #4cd964;
+      --warning: #ffd166;
+      --danger: #ff6b6b;
+      --light: #f8f9fa;
+      --dark: #2d3436;
+      --gray: #636e72;
+      --border-radius: 16px;
+      --shadow: 0 10px 30px rgba(0,0,0,0.1);
+      --gradient: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+      --gradient-secondary: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: var(--dark);
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      padding: 20px;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding: 30px 20px;
+      background: var(--gradient);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    header::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+    }
+    
+    h1 {
+      margin-bottom: 10px;
+      font-size: 2.5rem;
+      position: relative;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    
+    .subtitle {
+      font-size: 1.2rem;
+      opacity: 0.9;
+      position: relative;
+    }
+    
+    .card {
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: 30px;
+      margin-bottom: 25px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    }
+    
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100%;
+      height: 5px;
+      background: var(--gradient);
+    }
+    
+    .form-group {
+      margin-bottom: 25px;
+      position: relative;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 600;
+      color: var(--dark);
+      font-size: 1.1rem;
+    }
+    
+    .input-group {
+      display: flex;
+      align-items: center;
+      border-radius: var(--border-radius);
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      transition: box-shadow 0.3s;
+    }
+    
+    .input-group:focus-within {
+      box-shadow: 0 4px 15px rgba(106, 17, 203, 0.2);
+    }
+    
+    .input-group-text {
+      background: var(--gradient);
+      color: white;
+      padding: 12px 18px;
+      font-weight: 600;
+      min-width: 60px;
+      text-align: center;
+    }
+    
+    input {
+      flex: 1;
+      padding: 12px 18px;
+      border: 2px solid transparent;
+      font-size: 1rem;
+      transition: all 0.3s;
+      background: var(--light);
+    }
+    
+    input:focus {
+      outline: none;
+      background: white;
+      border-color: var(--primary-light);
+    }
+    
+    .discount-codes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 15px;
+    }
+    
+    .discount-code {
+      padding: 8px 16px;
+      background: var(--gradient-secondary);
+      color: white;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 10px rgba(255, 107, 107, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .discount-code:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(255, 107, 107, 0.4);
+    }
+    
+    .discount-code i {
+      font-size: 0.8rem;
+    }
+    
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      background: var(--gradient);
+      color: white;
+      border: none;
+      border-radius: var(--border-radius);
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 6px 15px rgba(106, 17, 203, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(106, 17, 203, 0.4);
+    }
+    
+    .btn:active {
+      transform: translateY(0);
+    }
+    
+    .btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(rgba(255,255,255,0.2), transparent);
+    }
+    
+    .results {
+      margin-top: 30px;
+      padding: 25px;
+      background: var(--light);
+      border-radius: var(--border-radius);
+      border: 2px dashed var(--primary-light);
+      position: relative;
+    }
+    
+    .results::before {
+      content: "النتائج";
+      position: absolute;
+      top: -12px;
+      right: 20px;
+      background: var(--light);
+      padding: 0 10px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+      transition: background 0.2s;
+    }
+    
+    .result-item:hover {
+      background: rgba(255,255,255,0.5);
+    }
+    
+    .result-item:last-child {
+      border-bottom: none;
+      font-weight: bold;
+      font-size: 1.3rem;
+      color: var(--primary);
+      padding-top: 15px;
+      margin-top: 5px;
+      border-top: 2px solid var(--primary-light);
+    }
+    
+    .discount-applied {
+      color: var(--success);
+      font-weight: 600;
+      margin-top: 15px;
+      padding: 12px 15px;
+      background: rgba(76, 217, 100, 0.1);
+      border-radius: var(--border-radius);
+      display: none;
+      border-right: 4px solid var(--success);
+      animation: fadeIn 0.5s;
+    }
+    
+    .error-message {
+      color: var(--danger);
+      margin-top: 15px;
+      padding: 12px 15px;
+      background: rgba(255, 107, 107, 0.1);
+      border-radius: var(--border-radius);
+      display: none;
+      border-right: 4px solid var(--danger);
+      animation: fadeIn 0.5s;
+    }
+    
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      color: var(--gray);
+      font-size: 0.9rem;
+      padding: 20px;
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+    }
+    
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin: 30px 0;
+    }
+    
+    .feature {
+      background: white;
+      padding: 20px;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      text-align: center;
+      transition: transform 0.3s;
+    }
+    
+    .feature:hover {
+      transform: translateY(-5px);
+    }
+    
+    .feature i {
+      font-size: 2.5rem;
+      margin-bottom: 15px;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    
+    .feature h3 {
+      margin-bottom: 10px;
+      color: var(--primary);
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 10px;
+      }
+      
+      .card {
+        padding: 20px;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .features {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1><i class="fas fa-calculator"></i> آلة حساب الفاتورة</h1>
+      <p class="subtitle">Tip & Tax Calculator + Discount Rules</p>
+    </header>
+    
+    <div class="features">
+      <div class="feature">
+        <i class="fas fa-percentage"></i>
+        <h3>حساب الضرائب</h3>
+        <p>احسب قيمة الضريبة بسهولة</p>
+      </div>
+      <div class="feature">
+        <i class="fas fa-hand-holding-usd"></i>
+        <h3>الإكرامية</h3>
+        <p>حدد نسبة الإكرامية المناسبة</p>
+      </div>
+      <div class="feature">
+        <i class="fas fa-tags"></i>
+        <h3>أكواد الخصم</h3>
+        <p>استفد من عروض الخصم الحصرية</p>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="form-group">
+        <label for="bill"><i class="fas fa-receipt"></i> قيمة الفاتورة / Bill Amount</label>
+        <div class="input-group">
+          <span class="input-group-text">$</span>
+          <input id="bill" type="number" placeholder="مثال: 120.50" min="0" step="0.01">
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="tax"><i class="fas fa-chart-line"></i> نسبة الضريبة / Tax %</label>
+        <div class="input-group">
+          <input id="tax" type="number" placeholder="مثال: 16" min="0" step="0.1">
+          <span class="input-group-text">%</span>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="tip"><i class="fas fa-hand-holding-heart"></i> نسبة الإكرامية / Tip %</label>
+        <div class="input-group">
+          <input id="tip" type="number" placeholder="مثال: 10" min="0" step="0.1">
+          <span class="input-group-text">%</span>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="code"><i class="fas fa-tag"></i> كود الخصم (اختياري) / Discount Code (optional)</label>
+        <input id="code" type="text" placeholder="مثال: VIP أو STUDENT">
+        
+        <div class="discount-codes">
+          <div class="discount-code" data-code="VIP">
+            <i class="fas fa-crown"></i> VIP - خصم 10%
+          </div>
+          <div class="discount-code" data-code="STUDENT">
+            <i class="fas fa-graduation-cap"></i> STUDENT - خصم 10$
+          </div>
+          <div class="discount-code" data-code="WELCOME">
+            <i class="fas fa-hand-wave"></i> WELCOME - خصم 5%
+          </div>
+          <div class="discount-code" data-code="FREESHIP">
+            <i class="fas fa-shipping-fast"></i> FREESHIP - توصيل مجاني
+          </div>
+        </div>
+      </div>
+      
+      <button id="calc" class="btn">
+        <i class="fas fa-calculator"></i> حساب الفاتورة / Calculate Bill
+      </button>
+      
+      <div class="error-message" id="error">
+        <i class="fas fa-exclamation-circle"></i> Invalid inputs / مدخلات غير صالحة
+      </div>
+      
+      <div class="discount-applied" id="discountMessage"></div>
+      
+      <div class="results" id="out">
+        <div class="result-item">
+          <span><i class="fas fa-file-invoice-dollar"></i> قيمة الفاتورة الأساسية:</span>
+          <span id="baseAmount">-</span>
+        </div>
+        <div class="result-item">
+          <span><i class="fas fa-chart-line"></i> قيمة الضريبة:</span>
+          <span id="taxAmount">-</span>
+        </div>
+        <div class="result-item">
+          <span><i class="fas fa-hand-holding-heart"></i> قيمة الإكرامية:</span>
+          <span id="tipAmount">-</span>
+        </div>
+        <div class="result-item">
+          <span><i class="fas fa-tags"></i> الخصم:</span>
+          <span id="discountAmount">-</span>
+        </div>
+        <div class="result-item">
+          <span><i class="fas fa-money-bill-wave"></i> المبلغ الإجمالي:</span>
+          <span id="totalAmount">-</span>
+        </div>
+      </div>
+    </div>
+    
+    <footer>
+      <p>تم التطوير باستخدام JavaScript - مشروع آلة حساب الفاتورة</p>
+      <p>جميع الحقوق محفوظة &copy; 2023</p>
+    </footer>
+  </div>
+
+  <script>
+    // Constants and variables
+    const APP = "BillHelper";
+    let lastRunMode = "INIT";
+    var legacy = "legacy-var-flag";
+    
+    // DOM elements
+    const billInput = document.getElementById('bill');
+    const taxInput = document.getElementById('tax');
+    const tipInput = document.getElementById('tip');
+    const codeInput = document.getElementById('code');
+    const calcButton = document.getElementById('calc');
+    const errorMessage = document.getElementById('error');
+    const discountMessage = document.getElementById('discountMessage');
+    
+    // Result elements
+    const baseAmountEl = document.getElementById('baseAmount');
+    const taxAmountEl = document.getElementById('taxAmount');
+    const tipAmountEl = document.getElementById('tipAmount');
+    const discountAmountEl = document.getElementById('discountAmount');
+    const totalAmountEl = document.getElementById('totalAmount');
+    
+    // Discount code buttons
+    const discountCodes = document.querySelectorAll('.discount-code');
+    
+    // Add event listeners to discount code buttons
+    discountCodes.forEach(code => {
+      code.addEventListener('click', () => {
+        codeInput.value = code.getAttribute('data-code');
+        codeInput.focus();
+      });
+    });
+    
+    // Calculate button event listener
+    calcButton.addEventListener('click', () => {
+      // Hide previous messages
+      errorMessage.style.display = 'none';
+      discountMessage.style.display = 'none';
+      
+      // Get input values
+      const billRaw = billInput.value;
+      const taxRaw = taxInput.value;
+      const tipRaw = tipInput.value;
+      const code = codeInput.value;
+      
+      // Cast to numbers
+      const bill = Number(billRaw);
+      const taxP = Number(taxRaw);
+      const tipP = Number(tipRaw);
+      
+      // Validate input (logical + comparison)
+      const valid =
+        !isNaN(bill) && bill > 0 &&
+        !isNaN(taxP) && taxP >= 0 &&
+        !isNaN(tipP) && tipP >= 0;
+      
+      if (!valid) {
+        errorMessage.style.display = 'block';
+        return;
+      }
+      
+      // Arithmetic operators
+      const taxAmt = bill * (taxP / 100);
+      const tipAmt = bill * (tipP / 100);
+      let total = bill + taxAmt + tipAmt;
+      
+      // Assignment chain (& **=)
+      let reward = 1;
+      reward += 1; // +=
+      reward *= 2; // *=
+      reward **= 1; // **=
+      
+      // Comparison + logical for discount rules
+      let discount = 0;
+      let discountReason = "";
+      
+      // VIP code gives 10% if total > 200 OR (bill > 150 AND tip% >= 10)
+      const isVIP = (code.trim().toUpperCase() === "VIP");
+      if (isVIP && (total > 200 || (bill > 150 && tipP >= 10))) {
+        discount = total * 0.10;
+        discountReason = "خصم VIP بنسبة 10%";
+      }
+      
+      // STUDENT code gives fixed 10 if total >= 50
+      const isStudent = (code.trim().toUpperCase() === "STUDENT");
+      if (isStudent && total >= 50) {
+        discount += 10; // combine with VIP if both match (edge case)
+        discountReason = discountReason ? discountReason + " + خصم STUDENT بقيمة 10$" : "خصم STUDENT بقيمة 10$";
+      }
+      
+      // WELCOME code gives 5% discount for first-time customers
+      const isWelcome = (code.trim().toUpperCase() === "WELCOME");
+      if (isWelcome && bill > 0) {
+        discount += total * 0.05;
+        discountReason = discountReason ? discountReason + " + خصم WELCOME بنسبة 5%" : "خصم WELCOME بنسبة 5%";
+      }
+      
+      // FREESHIP code gives free shipping (simulated as $5 discount)
+      const isFreeShip = (code.trim().toUpperCase() === "FREESHIP");
+      if (isFreeShip && bill > 25) {
+        discount += 5;
+        discountReason = discountReason ? discountReason + " + توصيل مجاني بقيمة 5$" : "توصيل مجاني بقيمة 5$";
+      }
+      
+      // Final total
+      total -= discount;
+      
+      // Show discount message if applicable
+      if (discount > 0) {
+        discountMessage.innerHTML = `<i class="fas fa-check-circle"></i> تم تطبيق ${discountReason}`;
+        discountMessage.style.display = 'block';
+      }
+      
+      // Update UI with results
+      baseAmountEl.textContent = `$${bill.toFixed(2)}`;
+      taxAmountEl.textContent = `$${taxAmt.toFixed(2)}`;
+      tipAmountEl.textContent = `$${tipAmt.toFixed(2)}`;
+      discountAmountEl.textContent = `-$${discount.toFixed(2)}`;
+      totalAmountEl.textContent = `$${total.toFixed(2)}`;
+      
+      // Update let; show var
+      lastRunMode = "CALC";
+      
+      // Console logging for debugging
+      console.log("== Types ==");
+      console.log(typeof bill, typeof taxP, typeof tipP, typeof code);
+      console.log({APP, lastRunMode, legacy});
+    });
+    
+    // Allow Enter key to trigger calculation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        calcButton.click();
+      }
+    });
+  </script>
+</body>
+</html>
